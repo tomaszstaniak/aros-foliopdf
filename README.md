@@ -1,3 +1,5 @@
+<img src="assets/icon/Folio-512.png" width="128" align="right" alt="Folio icon">
+
 # Folio
 
 Folio is a PDF reader for AROS. It uses MuPDF for rendering and Zune (MUI)
