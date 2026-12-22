@@ -129,7 +129,7 @@ but does not publish them.
 - **Stack.** The program sets `__stack` to 8 MB, but the ABIv11 runtime
   does not swap to it, so a Shell start needs `Stack 8388608`. A
   Workbench start uses the icon's stack size; the icon made by
-  `scripts/mkpngicon.py` carries 8 MB. With the default 40 KB, FreeType
+  `scripts/mkicon.py` carries 8 MB. With the default 40 KB, FreeType
   overflows the stack on the first page.
 - **Fonts.** The URW base35 fonts are compiled into the binary from MuPDF's
   `resources/`; the build regenerates their `generated/*.c` sources with a
@@ -157,12 +157,11 @@ submodule separately.
 ## Icon
 
 ```
-scripts/mkpngicon.py assets/source/folio-icon.png packaging/Folio.info --size 64
+scripts/mkicon.py assets/icon/Folio.png assets/icon/Folio-selected.png packaging/Folio.info --stack 8388608
+scripts/mkicon.py assets/icon/drawer.png assets/icon/drawer-selected.png packaging/drawer.info --drawer 80,80,460,200
 ```
 
-On macOS, this uses `sips` to write an AROS PNG icon: the scaled PNG with an `icOn` chunk (type, stack
-size, optional default tool and tooltypes) before `IEND`, the format
-`icon.library` reads and writes.
+An AROS PNG icon is a PNG with an `icOn` chunk (type, stack size, drawer window) followed by a second PNG for the selected state. The pictures and their licences are described in [assets/icon](../assets/icon/README.md).
 
 ## Optional GPU document renderer
 

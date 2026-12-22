@@ -6,10 +6,10 @@
 #   APKG_PACK=/path/to/apkg-pack.pyz scripts/make-release.sh [target...]
 #
 # Targets are the build targets of scripts/env.sh; default all three:
-#   one       -> Folio-<ver>.x86_64-aros-v11.zip    folio.x86_64.v11.toml
-#   mainline  -> Folio-<ver>.x86_64-aros-v1.zip     folio.x86_64.v1.toml
-#   raspi     -> Folio-<ver>.aarch64-aros-raspi.zip folio.aarch64.v1.toml
-# plus Folio-<ver>-source.zip (the repository at HEAD) and
+#   one       -> Folio-<ver>-r<rev>-aros-x86_64-abiv11-pc.zip    folio.x86_64.v11.toml
+#   mainline  -> Folio-<ver>-r<rev>-aros-x86_64-abiv1-pc.zip     folio.x86_64.v1.toml
+#   raspi     -> Folio-<ver>-r<rev>-aros-aarch64-abiv1-raspi.zip folio.aarch64.v1.toml
+# plus Folio-<ver>-r<rev>-source.zip (the repository at HEAD) and
 # SHA256SUMS-<ver>, all in OUT (default dist/<ver>/).
 #
 # Each package description in packaging/catalogue/ is kept by hand; bump
@@ -52,6 +52,8 @@ if [ -n "${LHA_WRITER:-}" ]; then
 fi
 [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] ||
   { echo "make-release: commit the tracked changes first; the source archive is git HEAD" >&2; exit 1; }
+REV="$(sed -n 's/^revision  *= *\([0-9][0-9]*\)$/\1/p' "$ROOT/packaging/catalogue/folio.x86_64.v11.toml")"   # one revision for all targets
+[ -n "$REV" ] || { echo "make-release: no revision in folio.x86_64.v11.toml" >&2; exit 1; }
 HEAD_SHORT="$(git -C "$ROOT" rev-parse --short HEAD)"
 
 OUT="${OUT:-$ROOT/dist/$VER}"
@@ -61,11 +63,11 @@ TARGETS=("$@")
 
 for TARGET in "${TARGETS[@]}"; do
   case "$TARGET" in
-    one)      NAME="Folio-$VER.x86_64-aros-v11";    MANIFEST=folio.x86_64.v11.toml; STRIP=yes ;;
-    mainline) NAME="Folio-$VER.x86_64-aros-v1";     MANIFEST=folio.x86_64.v1.toml;  STRIP=yes ;;
+    one)      NAME="Folio-$VER-r$REV-aros-x86_64-abiv11-pc";    MANIFEST=folio.x86_64.v11.toml; STRIP=yes ;;
+    mainline) NAME="Folio-$VER-r$REV-aros-x86_64-abiv1-pc";     MANIFEST=folio.x86_64.v1.toml;  STRIP=yes ;;
     # Unstripped, as in 0.5: --strip-unneeded is proven safe for AROS
     # x86_64 executables only.
-    raspi)    NAME="Folio-$VER.aarch64-aros-raspi"; MANIFEST=folio.aarch64.v1.toml; STRIP=no ;;
+    raspi)    NAME="Folio-$VER-r$REV-aros-aarch64-abiv1-raspi"; MANIFEST=folio.aarch64.v1.toml; STRIP=no ;;
     *) echo "make-release: unknown target $TARGET (one|mainline|raspi)" >&2; exit 1 ;;
   esac
   MANIFEST="$ROOT/packaging/catalogue/$MANIFEST"
@@ -96,7 +98,8 @@ for TARGET in "${TARGETS[@]}"; do
     cp "$BIN" "$STAGE/Folio/Folio"
   fi
   cp "$ROOT/packaging/Folio.info" "$STAGE/Folio/Folio.info"
-  cp "$ROOT/packaging/Folio.info" "$STAGE/Folio.info"      # drawer icon, beside the drawer
+  cp "$ROOT/packaging/drawer.info" "$STAGE/Folio.info"     # drawer icon, beside the drawer
+  cp "$ROOT/assets/icon/gorilla/GPL-2.0.txt" "$STAGE/Folio/licenses/Gorilla-drawer-GPL-2.0.txt"
   cp "$ROOT/packaging/README" "$STAGE/Folio/README"
   cp "$ROOT/CHANGELOG.md" "$STAGE/Folio/CHANGELOG"
   cp "$ROOT/LICENSE" "$STAGE/Folio/LICENSE"
@@ -143,7 +146,7 @@ done
 # Source: this repository at HEAD. It pins MuPDF by commit in upstreams.json
 # and carries the patches, so scripts/bootstrap.sh reconstructs the exact
 # tree that was built; the MuPDF sources themselves are not duplicated here.
-SRC="Folio-$VER-source"
+SRC="Folio-$VER-r$REV-source"
 rm -rf "${OUT:?}/$SRC" "$OUT/$SRC.zip"; mkdir -p "$OUT/$SRC"
 git -C "$ROOT" archive --format=tar HEAD | tar -x -C "$OUT/$SRC"
 ( cd "$OUT" && zip -q -X -r "$SRC.zip" "$SRC" && rm -rf "$SRC" )

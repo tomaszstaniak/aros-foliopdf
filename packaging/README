@@ -119,6 +119,11 @@ SOURCE AND LICENCE
 
 Folio is licensed under GNU AGPL version 3 or later; see LICENSE.
 Dependency and font licences are in licenses/.
+The icon of the Folio drawer is the drawer of Gorilla, the default icon
+set of AROS (images/IconSets/Gorilla in
+https://github.com/aros-development-team/AROS), with a small mark added.
+That picture alone is under the GNU General Public License 2.0, in
+licenses/Gorilla-drawer-GPL-2.0.txt; both layers are in the source repository.
 
 Repository: https://github.com/tomaszstaniak/aros-foliopdf
 Use the source archive supplied with your binary package. It contains the
